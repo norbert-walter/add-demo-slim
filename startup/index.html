@@ -93,7 +93,6 @@ main { padding: 14px 16px 4px; }
   font: 700 15px/1.2 'Ubuntu', system-ui, sans-serif; padding: 13px 12px; margin: 0 0 8px;
 }
 .btn:hover, .btn:focus-visible { border-color: var(--btn-hover-border); outline: none; }
-.btn-secondary { background: var(--panel-header-bg); border-color: var(--panel-border); font-weight: 400; }
 .btn:last-child { margin-bottom: 0; }
 .small { font-size: 13px; color: var(--fg-label); }
 ol.steps { margin: 0 0 12px; padding-left: 20px; }
@@ -140,9 +139,9 @@ footer a { color: var(--fg-label); }
   <section class="panel" aria-labelledby="h-info">
     <div class="panel-header" id="h-info"><span class="num">1</span>Projektinfo</div>
     <div class="panel-body">
-      <p>Firmware, Weboberfläche, ADD-Dokument und die ganze Dokumentation – offen auf GitHub.</p>
-      <a class="btn" href="https://github.com/norbert-walter/add-demo-slim">Projekt auf GitHub</a>
-      <a class="btn btn-secondary" href="https://github.com/norbert-walter/ai-device-description-add">Der ADD-Standard</a>
+      <p>ADD (AI Device Description) ist ein offener Standard: Spezifikation, Beispiele und
+        Hintergründe – offen auf GitHub.</p>
+      <a class="btn" href="https://github.com/norbert-walter/ai-device-description-add">Der ADD-Standard</a>
     </div>
   </section>
 
@@ -152,9 +151,8 @@ footer a { color: var(--fg-label); }
       <p>Claude liest das ADD-Dokument der Anlage und erklärt dir Aufbau, Bedienung und
         Sicherheitsregeln. Der Helfer hat keinen Zugriff auf die Anlage selbst – er erklärt nur.</p>
       <a class="btn" id="kiWeb" href="https://claude.ai/new" target="_blank" rel="noopener">Prompt kopieren und Claude öffnen</a>
-      <a class="btn btn-secondary" id="kiDesktop" href="claude://claude.ai/new">In Claude Desktop öffnen</a>
-      <p class="small">Steht der Text in Claude nicht schon im Eingabefeld: einfach einfügen und
-        absenden. Ein Claude-Konto ist nötig.</p>
+      <p class="small">Der Prompt steht dann im Eingabefeld von Claude – nur noch absenden. Falls
+        nicht: Er ist auch kopiert, einfach einfügen. Ein Claude-Konto ist nötig.</p>
       <details>
         <summary>Prompt ansehen</summary>
 <textarea id="prompt" readonly>Du bist der KI-Helfer für die „Demoanlage ADD (Slim)“, ein 1:5-Modell eines radiometrischen Dickenmessers. Die Anlage beschreibt sich selbst mit ADD (AI Device Description).
@@ -181,7 +179,6 @@ Du hast keinen Zugriff auf die Anlage selbst: Steuere nichts und erfinde keine M
         <li>Web-UI öffnen – sie funktioniert nur in diesem WLAN.</li>
       </ol>
       <a class="btn" href="http://192.168.2.100/">Web-UI öffnen</a>
-      <a class="btn btn-secondary" href="http://add.demo/">Alternativ: add.demo</a>
       <p class="small">Adresse von Hand: <code>http://192.168.2.100/</code>. <strong>STOP</strong>
         am Display und in der Web-UI wirkt immer.</p>
     </div>
@@ -202,9 +199,7 @@ Du hast keinen Zugriff auf die Anlage selbst: Steuere nichts und erfinde keine M
   var text = document.getElementById('prompt').value;
   var q = encodeURIComponent(text);
   var web = document.getElementById('kiWeb');
-  var desk = document.getElementById('kiDesktop');
   web.href = 'https://claude.ai/new?q=' + q;
-  desk.href = 'claude://claude.ai/new?q=' + q;
 
   function toast(msg) {
     var t = document.getElementById('toast');

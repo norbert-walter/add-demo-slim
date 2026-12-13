@@ -29,9 +29,8 @@ Texte und Links ändern: direkt in `index.html`. Der Prompt des KI-Helfers steht
 
 - **Prompt kopieren und Claude öffnen**: kopiert den Prompt und öffnet `https://claude.ai/new?q=…`
   in einem neuen Tab. Das Vorausfüllen über `?q=` ist für claude.ai im Browser nicht offiziell
-  dokumentiert; klappt es nicht, fügt man den kopierten Prompt ein.
-- **In Claude Desktop öffnen**: `claude://claude.ai/new?q=…` – dokumentiert, der Prompt steht im
-  Eingabefeld und wird nicht automatisch gesendet (bis etwa 14 000 Zeichen).
+  dokumentiert, funktioniert aber (geprüft am Handy, 24.11.2026). Die Kopie in der Zwischenablage
+  bleibt als Rückfall, falls sich das ändert.
 - Der Helfer liest das ADD-Dokument aus GitHub (`data/add.json`, Raw-URL). Er sieht keine Live-Werte
   und steuert nichts; die Internetadresse der Anlage verlangt Benutzer und Passwort.
 
@@ -42,7 +41,8 @@ MAC-Adresse des ESP32 (steht im DD-WRT unter *Status → LAN → DHCP Clients*),
 IP **192.168.2.100**. Danach die Anlage neu starten. Das Netz des Routers darf nicht `192.168.4.x`
 sein – das gehört dem eigenen Access Point des ESP32.
 
-**Name `add.demo`** (für den zweiten Knopf der Startseite) – *Services → Services → DNSMasq*:
+**Name `add.demo`** (optional, z. B. für die eigene Bedienung; die Startseite und der QR-Code nutzen
+die IP-Adresse) – *Services → Services → DNSMasq*:
 DNSMasq einschalten, unter *Additional DNSMasq Options*:
 ```
 address=/add.demo/192.168.2.100
