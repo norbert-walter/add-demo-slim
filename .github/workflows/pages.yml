@@ -32,7 +32,7 @@ jobs:
         run: |
           mkdir -p _site/fonts
           shopt -s nullglob
-          cp startup/index.html startup/*.svg _site/
+          cp startup/index.html startup/ims_kamera.html startup/*.svg _site/
           cp startup/fonts/* _site/fonts/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v5
