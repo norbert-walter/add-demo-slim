@@ -7,6 +7,7 @@ Einstieg am Gerät: **QR-Code und NFC-Tag** führen auf eine Startseite mit drei
 | Datei | Inhalt |
 |---|---|
 | `index.html` | Startseite (deutsch, eine Datei, keine externen Abhängigkeiten, Stil nach `docs/reference/ADD_Style_Guide_IMS_V1_0.md`) |
+| `ims_kamera.html` | Kamera-Webseite, verlinkt von Punkt 4 der Startseite |
 | `fonts/` | Ubuntu 400/700 mit Lizenz (Kopie aus `data/www/`) |
 | `qr-startseite.svg` | Aufkleber: QR auf die Startseite, Hinweis auf NFC |
 | `qr-webui.svg` | Aufkleber: QR auf `http://192.168.2.100/` (nur im WLAN der Anlage) |
@@ -20,7 +21,8 @@ Adresse der Startseite: **https://norbert-walter.github.io/add-demo-slim/**
 1. Auf GitHub: *Settings → Pages → Build and deployment → Source* auf **GitHub Actions** stellen.
 2. Nach dem nächsten Push mit Änderungen in `startup/` (oder *Actions → Startseite veröffentlichen →
    Run workflow*) ist die Seite unter der Adresse oben erreichbar. Veröffentlicht werden nur
-   `index.html`, die SVGs und `fonts/`.
+   `index.html`, `ims_kamera.html`, die SVGs und `fonts/`. Die Kamera-Seite ist unter
+   `https://norbert-walter.github.io/add-demo-slim/ims_kamera.html` erreichbar.
 
 Texte und Links ändern: direkt in `index.html`. Der Prompt des KI-Helfers steht im
 `<textarea id="prompt">`; die Links auf Claude werden daraus beim Laden gebaut.
