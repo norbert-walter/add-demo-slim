@@ -31,6 +31,7 @@ jobs:
       - name: Seite zusammenstellen (nur HTML, SVG, Schriften)
         run: |
           mkdir -p _site/fonts
+          shopt -s nullglob
           cp startup/index.html startup/*.svg _site/
           cp startup/fonts/* _site/fonts/
       - uses: actions/configure-pages@v5
