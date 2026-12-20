@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """make_qr.py – Aufkleber-QR-Codes für die Demoanlage ADD als SVG (zum Drucken, 40 mm breit).
 
-    python3 startup/make_qr.py              # qr-startseite.svg und qr-webui.svg in startup/
-    python3 startup/make_qr.py --wifi       # WLAN-QR: fragt SSID und Passwort, schreibt tmp/qr-wlan.svg
+    python3 startup/qr-codes/make_qr.py              # SVGs in startup/qr-codes/
+    python3 startup/qr-codes/make_qr.py --wifi       # WLAN-QR: fragt SSID und Passwort, schreibt tmp/qr-wlan.svg
 
 Der WLAN-QR enthält das Passwort im Klartext. Er wird deshalb nur nach tmp/ geschrieben (steht in
 .gitignore) und gehört nicht ins Repository – drucken, dann löschen. Das Passwort wird verdeckt
@@ -21,7 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.normpath(os.path.join(HERE, '..'))
 
 START_URL = 'https://norbert-walter.github.io/add-demo-slim/'
-WEBUI_URL = 'http://192.168.2.100/'
+WEBUI_URL = 'http://192.168.1.127/'
 
 WIDTH_MM = 40.0      # printed width of the sticker
 QUIET = 4            # quiet zone in modules (QR standard)
@@ -88,14 +88,14 @@ def main():
         if not ssid or len(pw) < 8:
             sys.exit('SSID leer oder Passwort kürzer als 8 Zeichen')
         data = 'WIFI:T:WPA;S:%s;P:%s;;' % (wifi_escape(ssid), wifi_escape(pw))
-        svg, ver = sticker_svg(data, ['WLAN der Anlage', 'scannen und verbinden', 'dann Web-UI: 192.168.2.100'])
+        svg, ver = sticker_svg(data, ['WLAN der Anlage', 'scannen und verbinden', 'dann Web-UI: 192.168.1.127'])
         os.makedirs(os.path.join(REPO, 'tmp'), exist_ok=True)
         write(os.path.join(REPO, 'tmp', 'qr-wlan.svg'), svg)
         print('Achtung: enthält das Passwort – nicht committen, nach dem Drucken löschen.')
         return
     svg, ver = sticker_svg(START_URL, ['Demoanlage ADD', 'Info · KI-Helfer · Web-UI', 'oder NFC hier antippen'])
     write(os.path.join(HERE, 'qr-startseite.svg'), svg)
-    svg, ver = sticker_svg(WEBUI_URL, ['Web-UI', 'nur im WLAN der Anlage', '192.168.2.100'])
+    svg, ver = sticker_svg(WEBUI_URL, ['Web-UI', 'nur im WLAN der Anlage', '192.168.1.127'])
     write(os.path.join(HERE, 'qr-webui.svg'), svg)
 
 
