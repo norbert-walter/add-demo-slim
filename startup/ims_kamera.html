@@ -857,9 +857,14 @@ html { height: 100%; }
 
 .vp-actions { display: flex; gap: 6px; align-items: center; }
 .vp-actions .btn { min-height: 0; }
-.video-wrap { position: relative; background: var(--table-even); min-height: 240px; display: flex; align-items: center; justify-content: center; }
+/* The video panel is exactly as wide as the image; sizeVideo() sets the image size (full size, or scaled down
+   with the aspect ratio kept when the column or the window is too small). */
+.video-panel { width: fit-content; max-width: 100%; }
+.video-wrap { position: relative; background: var(--table-even); min-width: 320px; min-height: 240px; display: flex; align-items: center; justify-content: center; }
+.video-wrap.sized { min-width: 0; min-height: 0; }
 .video-wrap img { display: block; max-width: 100%; height: auto; }
-.video-wrap iframe { display: none; width: 640px; height: 480px; max-width: 100%; border: 0; background: var(--table-even); overflow: hidden; }
+.video-wrap.frame-on { display: block; overflow: hidden; }
+.video-wrap iframe { display: none; width: 640px; height: 480px; border: 0; background: var(--table-even); overflow: hidden; transform-origin: 0 0; }
 .video-wrap.frame-on iframe { display: block; }
 .video-wrap.frame-on img { display: none; }
 .video-msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center;
@@ -1299,8 +1304,7 @@ function startStream() {
   } else {
     // The stream runs in an iframe: there the browser shows its own login dialog when the camera asks for it.
     wrap.classList.add('frame-on'); S.videoOk = true;
-    const dim = { '2': [160, 120], '8': [320, 240], '32': [640, 480] }[S.cam.resolution] || [640, 480];   // frame = image size, no white margin
-    $('camFrame').style.width = dim[0] + 'px'; $('camFrame').style.height = dim[1] + 'px';
+    sizeVideo();
     $('camFrame').src = url('videostream.cgi', { rate: S.rate });
     setTimeout(() => { if (S.level < 1) checkUserLater(); }, 2000);
   }
@@ -1322,7 +1326,7 @@ $('camImg').addEventListener('load', () => {
   if (!S.streamActive) return;
   const was = S.videoOk;
   S.videoOk = true; S.streamErrors = 0; if (S.user !== '') lsSet('ims_cam_alt', S.streamAlt ? '1' : '0');   // remember the working login method
-  if (!was) renderAll();
+  if (!was) renderAll(); else if (S.view === 'snap') sizeVideo();
   if (S.view === 'snap') {                                   // next single image
     clearTimeout(S.snapTimer);
     S.snapTimer = setTimeout(() => {
@@ -1572,7 +1576,34 @@ function renderReboot() {
   wrap.classList.toggle('hidden', !reb);
   if (reb) $('rebootFill').style.width = Math.min(100, 100 * (1 - (S.rebootUntil - Date.now()) / REBOOT_MS)).toFixed(0) + '%';
 }
-function renderAll() { renderHeader(); renderMaterial(); renderVideo(); renderControls(); renderStatusPage(); renderReboot(); }
+// Full image size when there is room; otherwise scaled to the available width (and visible height),
+// aspect ratio kept, so the whole image is always visible. The frame is never larger than the image.
+function imageSize() {
+  const img = $('camImg');
+  if (S.view === 'snap' && img.naturalWidth > 1) return [img.naturalWidth, img.naturalHeight];
+  return { '2': [160, 120], '8': [320, 240], '32': [640, 480] }[S.cam.resolution] || [640, 480];
+}
+function sizeVideo() {
+  const wrap = document.querySelector('.video-wrap'), col = wrap.closest('.cam-layout > div');
+  if (!col || !col.clientWidth) return;
+  const [w, h] = imageSize();
+  const availW = col.clientWidth - 2;                                         // 1 px panel border left and right
+  const top = wrap.getBoundingClientRect().top, availH = window.innerHeight - top - 16;
+  let k = Math.min(1, availW / w);
+  if (availH > 120) k = Math.min(k, availH / h);                               // keep the whole image on screen
+  const W = Math.max(1, Math.floor(w * k)), H = Math.max(1, Math.floor(h * k));
+  const img = $('camImg'), fr = $('camFrame');
+  img.style.width = W + 'px'; img.style.height = H + 'px';
+  // The stream document inside the frame does not scale the image itself, so the frame keeps the image's
+  // full size and is scaled as a whole; the surrounding box takes the scaled size.
+  fr.style.width = w + 'px'; fr.style.height = h + 'px'; fr.style.transform = 'scale(' + (W / w) + ')';
+  const on = wrap.classList.contains('frame-on') && S.streamActive;
+  wrap.style.width = on ? W + 'px' : ''; wrap.style.height = on ? H + 'px' : '';
+  wrap.classList.toggle('sized', S.streamActive);
+}
+window.addEventListener('resize', sizeVideo);
+if (window.ResizeObserver) new ResizeObserver(sizeVideo).observe(document.querySelector('.cam-layout > div:last-child'));
+function renderAll() { sizeVideo(); renderHeader(); renderMaterial(); renderVideo(); renderControls(); renderStatusPage(); renderReboot(); }
 
 /* ---------- polling and connection ---------- */
 async function poll() {
