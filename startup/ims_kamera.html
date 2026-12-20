@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IP-Kamera – IMS Bedienoberfläche</title>
+<style>
+
+/* Fonts from the device (no CDN: in AP mode there is no internet). As a local file these URLs
+   do not resolve and the system font is used. */
+@font-face { font-family: 'Ubuntu'; font-weight: 400; font-style: normal; font-display: swap; src: url('/font-u400.woff2') format('woff2'); }
+@font-face { font-family: 'Ubuntu'; font-weight: 700; font-style: normal; font-display: swap; src: url('/font-u700.woff2') format('woff2'); }
+@font-face { font-family: 'Ubuntu Mono'; font-weight: 400; font-style: normal; font-display: swap; src: url('/font-m400.woff2') format('woff2'); }
+@font-face { font-family: 'Ubuntu Mono'; font-weight: 700; font-style: normal; font-display: swap; src: url('/font-m700.woff2') format('woff2'); }
+/* =========================================================
+   IMS Demoanlage UI — Design Tokens
+   Layout: Left nav (60px icons) + header (50px) + content
+   Colors: IMS dark blue professional theme
+========================================================= */
+:root {
+  /* IMS Brand Colors */
+  --ims-blue:        #005A9A;
+  --ims-orange:      #F39200;
+  --ims-silver:      #D0D0D0;
+
+  /* Dark Theme (primary — matches IMS MEVIweb) */
+  --nav-bg:          #07151c;
+  --nav-active:      #005F8F;
+  --nav-icon:        #CDE6F9;
+  --nav-icon-active: #00B6F8;
+  --nav-icon-hover:  #FFA104;
+
+  --header-bg:       #004578;
+  --header-fg:       #CDE6F9;
+
+  --page-bg:         #003759;
+  --panel-bg:        #004578;
+  --panel-border:    #3B6481;
+  --panel-header-bg: #002847;
+
+  --fg:              #CDE6F9;
+  --fg-dim:          #6184A0;
+  --fg-muted:        #4A7CA0;
+
+  --input-bg:        #003256;
+  --input-border:    #8099AB;
+  --input-fg:        #F5FBFF;
+
+  --btn-bg:          #337BAE;
+  --btn-fg:          #CDE6F9;
+  --btn-bg-disabled: #005694;
+  --btn-fg-disabled: #6184A0;
+  --btn-hover-border:#FFA104;
+
+  --ok:              #03CA15;
+  --warn:            #F0F000;
+  --err:             #FF1010;
+  --info:            #00B6F8;
+
+  --table-even:      #003452;
+  --chart-grid:      #1F5E8E;
+
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --nav-bg:          #07151c;
+    --nav-active:      #005F8F;
+    --nav-icon:        #CDE6F9;
+    --nav-icon-active: #00B6F8;
+    --nav-icon-hover:  #FFA104;
+    --header-bg:       #004578;
+    --header-fg:       #CDE6F9;
+    --page-bg:         #003759;
+    --panel-bg:        #004578;
+    --panel-border:    #3B6481;
+    --panel-header-bg: #002847;
+    --fg:              #CDE6F9;
+    --fg-dim:          #6184A0;
+    --fg-muted:        #4A7CA0;
+    --input-bg:        #003256;
+    --input-border:    #8099AB;
+    --input-fg:        #F5FBFF;
+    --btn-bg:          #337BAE;
+    --btn-fg:          #CDE6F9;
+    --btn-bg-disabled: #005694;
+    --btn-fg-disabled: #6184A0;
+    --btn-hover-border:#FFA104;
+    --ok:              #03CA15;
+    --warn:            #F0F000;
+    --err:             #FF1010;
+    --info:            #00B6F8;
+    --table-even:      #003452;
+    --chart-grid:      #1F5E8E;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="light"] {
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Ubuntu', system-ui, sans-serif;
+  font-size: 13px;
+  background: var(--page-bg);
+  color: var(--fg);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* =========================================================
+   SHELL LAYOUT: nav-rail | header + content
+========================================================= */
+.shell {
+  display: flex;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* --- Left navigation rail --- */
+.nav-rail {
+  width: 60px;
+  background: var(--nav-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 0;
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+.nav-logo {
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--header-bg);
+  border-bottom: 1px solid #0a2030;
+}
+
+.nav-logo svg {
+  width: 36px;
+  height: auto;
+}
+
+.nav-items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 0;
+  flex: 1;
+}
+
+.nav-item {
+  width: 60px;
+  height: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  color: var(--nav-icon);
+  position: relative;
+  transition: color 0.15s;
+  border: none;
+  background: none;
+  padding: 0;
+  text-decoration: none;
+}
+
+.nav-item:hover { color: var(--nav-icon-hover); }
+.nav-item.active {
+  color: var(--nav-icon-active);
+  background: var(--nav-active);
+}
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--nav-icon-active);
+}
+
+.nav-item svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nav-item span {
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.nav-bottom {
+  padding-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Tooltip */
+.nav-item[data-tip] { position: relative; }
+.nav-item[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: calc(100% + 8px);
+  top: 50%;
+  transform: translateY(-50%);
+  background: #001828;
+  color: var(--fg);
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  z-index: 100;
+}
+.nav-item[data-tip]:hover::after { opacity: 1; }
+
+/* --- Main area --- */
+.main-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+}
+
+/* --- Header --- */
+.topbar {
+  height: 50px;
+  background: var(--header-bg);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 12px;
+  flex-shrink: 0;
+  border-bottom: 1px solid #002847;
+}
+
+.topbar-alarm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  background: transparent;
+  border: 1.5px solid var(--err);
+  border-radius: 3px;
+  padding: 4px 10px;
+  min-width: 0;
+}
+
+.alarm-icon {
+  color: var(--err);
+  flex-shrink: 0;
+}
+.alarm-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+.alarm-text { min-width: 0; }
+.alarm-title { font-weight: 600; font-size: 13px; color: var(--fg); }
+.alarm-detail { font-size: 11px; color: var(--fg-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.topbar-status-boxes {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.status-box {
+  border: 1.5px solid var(--err);
+  border-radius: 3px;
+  padding: 4px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--fg);
+  text-align: center;
+  min-width: 130px;
+  cursor: default;
+  position: relative;
+}
+.status-box .badge {
+  position: absolute;
+  top: -6px; right: -6px;
+  background: var(--err);
+  border-radius: 50%;
+  width: 16px; height: 16px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px; font-weight: 700; color: #fff;
+}
+
+.topbar-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+  gap: 2px;
+}
+.topbar-id { font-size: 14px; font-weight: 600; color: var(--fg); font-variant-numeric: tabular-nums; }
+.topbar-sub { font-size: 11px; color: var(--fg-dim); }
+
+.topbar-icons { display: flex; gap: 6px; align-items: center; }
+.topbar-icons svg { width: 20px; height: 20px; fill: none; stroke: var(--fg-dim); stroke-width: 1.8; cursor: pointer; }
+.topbar-icons svg:hover { stroke: var(--nav-icon-hover); }
+
+.ims-logo-sm { opacity: 0.85; }
+.ims-logo-sm svg { width: 70px; height: auto; }
+
+/* Sub-header / breadcrumb */
+.subbar {
+  height: 38px;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--fg);
+  background: var(--page-bg);
+  border-bottom: 1px solid var(--panel-border);
+  flex-shrink: 0;
+}
+.subbar .star { color: var(--fg-dim); cursor: pointer; }
+.subbar .star:hover { color: var(--warn); }
+.subbar .page-title { font-weight: 500; }
+.subbar-right {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--fg-dim);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Connection status */
+.conn-indicator {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--fg-dim);
+}
+.conn-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--fg-muted);
+}
+.conn-dot.online { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
+.conn-dot.offline { background: var(--err); }
+
+/* =========================================================
+   PAGE CONTENT AREA
+========================================================= */
+.page-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px 16px;
+  min-width: 0;
+}
+.page-content:not(.active) { display: none; }
+
+/* =========================================================
+   PROCESS PAGE LAYOUT
+========================================================= */
+.process-grid {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  grid-template-rows: auto 1fr;
+  gap: 10px;
+}
+
+/* Material info bar */
+.material-bar {
+  grid-column: 1 / -1;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 3px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 0;
+}
+.mat-cell {
+  padding: 6px 14px;
+  border-right: 1px solid var(--panel-border);
+}
+.mat-cell:last-child { border-right: none; }
+.mat-cell .label { font-size: 10px; color: var(--fg-dim); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
+.mat-cell .value { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--fg); }
+
+/* Left panel: measurements */
+.left-panels { display: flex; flex-direction: column; gap: 10px; }
+
+/* Panel */
+.panel {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.panel-header {
+  background: var(--panel-header-bg);
+  padding: 6px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.panel-body { padding: 10px 12px; }
+
+/* Measurement values table */
+.meas-table { width: 100%; }
+.meas-table tr td {
+  padding: 2px 0;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.meas-table .lbl { color: var(--fg-dim); width: 32px; }
+.meas-table .val { font-weight: 600; color: var(--fg); text-align: right; padding-right: 4px; }
+.meas-table .unit { color: var(--fg-dim); font-size: 11px; }
+.meas-table .pos-row td { color: var(--info); font-weight: 600; }
+
+/* Control buttons */
+.ctrl-buttons { display: flex; flex-direction: column; gap: 6px; }
+.btn {
+  padding: 7px 12px;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  border: 1px solid var(--btn-bg);
+  border-radius: 3px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: center;
+  transition: border-color 0.15s, opacity 0.15s;
+  width: 100%;
+}
+.btn:hover { border-color: var(--btn-hover-border); }
+.btn:disabled { background: var(--btn-bg-disabled); color: var(--btn-fg-disabled); border-color: var(--btn-bg-disabled); cursor: not-allowed; }
+.btn.btn-danger { background: #6B1010; border-color: var(--err); color: var(--fg); }
+.btn.btn-danger:hover { border-color: #FF6060; }
+.btn.btn-stop { background: #8B2000; border-color: #CC4400; color: #FFCCAA; }
+
+/* Status rows */
+.status-rows { display: flex; flex-direction: column; gap: 4px; padding-top: 6px; }
+.status-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+}
+.status-row .s-label { color: var(--fg-dim); }
+.status-row .s-val { font-weight: 500; color: var(--fg); }
+.s-ok { color: var(--ok) !important; }
+.s-warn { color: var(--warn) !important; }
+.s-err { color: var(--err) !important; }
+.s-info { color: var(--info) !important; }
+
+/* Main chart area */
+.chart-area {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.chart-panel {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.chart-panel .panel-header {
+  display: flex;
+  gap: 16px;
+}
+
+.chart-legend {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  color: var(--fg-dim);
+}
+.legend-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.chart-canvas-wrap {
+  padding: 8px 12px 10px;
+  height: 220px;
+  position: relative;
+}
+.chart-canvas-wrap canvas { width: 100% !important; height: 100% !important; }
+
+/* =========================================================
+   GAUGE / METER
+========================================================= */
+.gauge-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px;
+}
+
+.gauge-svg { overflow: visible; }
+
+.gauge-value-big {
+  font-size: 28px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+  text-align: center;
+}
+.gauge-unit { font-size: 12px; color: var(--fg-dim); text-align: center; margin-top: -4px; }
+
+/* =========================================================
+   SETTINGS PAGE
+========================================================= */
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 12px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.form-group label {
+  font-size: 11px;
+  color: var(--fg-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.form-control {
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: 3px;
+  color: var(--input-fg);
+  padding: 6px 10px;
+  font-size: 13px;
+  font-family: inherit;
+  width: 100%;
+  transition: border-color 0.15s;
+}
+.form-control:focus {
+  outline: none;
+  border-color: var(--info);
+}
+.form-control:hover:not(:focus) { border-color: var(--btn-hover-border); }
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  align-items: end;
+}
+.form-row .unit-label {
+  padding: 6px 8px;
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: 3px;
+  color: var(--fg-dim);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.checkbox-row input[type="checkbox"] {
+  width: 16px; height: 16px;
+  accent-color: var(--info);
+  cursor: pointer;
+}
+.checkbox-row label { font-size: 13px; color: var(--fg); cursor: pointer; }
+
+.section-divider {
+  border: none;
+  border-top: 1px solid var(--panel-border);
+  margin: 12px 0;
+}
+
+.save-bar {
+  display: flex;
+  gap: 8px;
+  padding-top: 8px;
+  justify-content: flex-end;
+}
+
+/* =========================================================
+   CALIBRATION PAGE
+========================================================= */
+.calib-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.calib-table { width: 100%; border-collapse: collapse; }
+.calib-table th {
+  background: var(--panel-header-bg);
+  padding: 7px 12px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--fg);
+  border-bottom: 1px solid var(--panel-border);
+}
+.calib-table td {
+  padding: 7px 12px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--panel-border);
+  font-variant-numeric: tabular-nums;
+}
+.calib-table tr:nth-child(even) td { background: var(--table-even); }
+.calib-table tr:last-child td { border-bottom: none; }
+.calib-table td input {
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: 3px;
+  color: var(--input-fg);
+  padding: 4px 8px;
+  font-size: 12px;
+  width: 90px;
+  font-family: 'Ubuntu Mono', monospace;
+}
+.calib-table td input:focus { outline: none; border-color: var(--info); }
+.calib-table td.cal-act { white-space: nowrap; }
+.calib-grid > div { min-width: 0; }
+
+.steps-panel { display: flex; flex-direction: column; gap: 8px; }
+.step-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--table-even);
+  border-radius: 3px;
+  border: 1px solid var(--panel-border);
+}
+.step-nr {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: var(--btn-bg);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; color: var(--fg);
+  flex-shrink: 0;
+}
+.step-text { flex: 1; font-size: 12px; color: var(--fg); }
+.step-status { font-size: 11px; font-weight: 600; }
+
+/* Progress bar */
+.progress-wrap {
+  height: 8px;
+  background: var(--input-bg);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--info);
+  border-radius: 4px;
+  transition: width 0.5s ease;
+}
+
+/* =========================================================
+   LOG PAGE
+========================================================= */
+.log-table { width: 100%; border-collapse: collapse; }
+.log-table th {
+  background: var(--panel-header-bg);
+  padding: 7px 12px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--fg);
+  border-bottom: 1px solid var(--panel-border);
+}
+.log-table td {
+  padding: 5px 12px;
+  font-size: 12px;
+  border-bottom: 1px solid var(--panel-border);
+  font-variant-numeric: tabular-nums;
+}
+.log-table tr:hover td { background: rgba(255,161,4,0.06); }
+.log-tag {
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.log-tag.info  { background: rgba(0,182,248,0.18); color: var(--info); }
+.log-tag.warn  { background: rgba(240,240,0,0.15); color: var(--warn); }
+.log-tag.error { background: rgba(255,16,16,0.18);  color: var(--err); }
+.log-tag.ok    { background: rgba(3,202,21,0.18);   color: var(--ok); }
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+@media (max-width: 700px) {
+  .process-grid { grid-template-columns: 1fr; }
+  .calib-grid { grid-template-columns: 1fr; }
+  .settings-grid { grid-template-columns: 1fr; }
+  .topbar-status-boxes { display: none; }
+  .ims-logo-sm { display: none; }
+  .nav-item span { display: none; }
+  .material-bar { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* =========================================================
+   SCROLLBAR
+========================================================= */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--nav-bg); }
+::-webkit-scrollbar-thumb { background: var(--panel-border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--btn-bg); }
+
+/* =========================================================
+   URL Config Modal
+========================================================= */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000;
+  backdrop-filter: blur(3px);
+}
+.modal-overlay[hidden] { display: none !important; }
+.modal-box {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 5px;
+  padding: 24px;
+  width: 380px;
+  max-width: calc(100vw - 40px);
+}
+.modal-box h3 {
+  margin: 0 0 16px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--fg);
+}
+.modal-box p { font-size: 12px; color: var(--fg-dim); margin: 0 0 12px; }
+
+/* Live blink */
+@keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+.live-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 5px var(--ok);
+  animation: blink 2s ease-in-out infinite;
+  display: inline-block;
+}
+
+/* =========================================================
+   Additions for the ADD Demo Slim interface
+========================================================= */
+html { height: 100%; }
+.ctrl-buttons.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex-direction: unset; }
+.ctrl-buttons.grid2 .wide { grid-column: 1 / -1; }
+.btn.btn-hv-on { background: #6B1010; border-color: var(--err); color: #FFD0D0; }
+.btn.btn-hv-off { background: #0B5A1E; border-color: var(--ok); color: #D8FFD8; }
+.btn.btn-small { width: auto; padding: 4px 12px; font-size: 11px; }
+.btn.btn-secondary { background: var(--panel-header-bg); border-color: var(--panel-border); }
+.ctrl-hint { font-size: 11px; color: var(--warn); min-height: 14px; margin-top: 6px; }
+.topbar-alarm.ok { border-color: var(--ok); }
+.topbar-alarm.ok .alarm-icon { color: var(--ok); }
+.topbar-alarm.warn { border-color: var(--warn); }
+.topbar-alarm.warn .alarm-icon { color: var(--warn); }
+.topbar-alarm.err .alarm-icon { color: var(--err); }
+.status-box.on { border-color: var(--ok); }
+.status-box.on .badge { background: var(--ok); }
+.status-box.warn { border-color: var(--warn); }
+.status-box.warn .badge { background: var(--warn); color: #000; }
+.status-box .badge.hidden, .hidden { display: none !important; }
+.mat-cell .value.ok { color: var(--ok); }
+.mat-cell .value.warn { color: var(--warn); }
+.mat-cell .value.err { color: var(--err); }
+.form-control.bad { border-color: var(--err); box-shadow: 0 0 0 1px var(--err); }
+.form-hint { font-size: 11px; color: var(--fg-dim); margin-top: -6px; margin-bottom: 10px; }
+.form-hint.warn { color: var(--warn); }
+.step-item .btn { width: auto; padding: 4px 12px; font-size: 11px; flex-shrink: 0; }
+.step-item .step-inp { width: 70px; padding: 3px 6px; font-size: 12px; }
+.step-status.ok { color: var(--ok); }
+.step-status.err { color: var(--err); }
+.step-status.dim { color: var(--fg-dim); }
+.calib-live { display: flex; gap: 24px; padding: 4px 0 10px; font-size: 12px; color: var(--fg-dim); flex-wrap: wrap; }
+.calib-live b { color: var(--fg); font-size: 15px; font-variant-numeric: tabular-nums; }
+.devlog { margin: 0; padding: 10px 12px; font-family: 'Ubuntu Mono', ui-monospace, monospace; font-size: 11px;
+  color: var(--fg); white-space: pre-wrap; max-height: 260px; overflow-y: auto; background: var(--table-even); }
+#toast { position: fixed; bottom: 24px; right: 24px; padding: 10px 20px; border-radius: 4px; font-size: 13px;
+  z-index: 1500; transition: opacity 0.4s; opacity: 0; pointer-events: none; background: var(--btn-bg); color: var(--btn-fg);
+  border: 1px solid var(--panel-border); max-width: calc(100vw - 48px); }
+#toast.err { background: #6B1010; border-color: var(--err); color: #FFE0E0; }
+#toast.show { opacity: 1; }
+.demo-badge { font-size: 10px; font-weight: 700; color: #000; background: var(--ims-orange); border-radius: 3px; padding: 1px 6px; }
+.process-grid { grid-template-columns: 250px 1fr; }
+@media (max-width: 700px) { .process-grid { grid-template-columns: 1fr; } }
+
+.ctrl-buttons .btn { min-height: 40px; }   /* touch targets on a tablet */
+
+
+
+/* =========================================================
+   Additions for the IP camera operator page
+========================================================= */
+.nav-logo { color: var(--nav-icon); }
+.cam-layout { display: grid; grid-template-columns: 250px 1fr; gap: 10px; align-items: start; }
+@media (max-width: 700px) { .cam-layout { grid-template-columns: 1fr; } .cam-layout > div:last-child { order: -1; } }   /* live image first on a phone */
+.cam-layout > div { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+
+.vp-actions { display: flex; gap: 6px; align-items: center; }
+.vp-actions .btn { min-height: 0; }
+.video-wrap { position: relative; background: var(--table-even); min-height: 240px; display: flex; align-items: center; justify-content: center; }
+.video-wrap img { display: block; max-width: 100%; height: auto; }
+.video-wrap iframe { display: none; width: 640px; height: 480px; max-width: 100%; border: 0; background: var(--table-even); overflow: hidden; }
+.video-wrap.frame-on iframe { display: block; }
+.video-wrap.frame-on img { display: none; }
+.video-msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center;
+  padding: 12px; color: var(--fg-dim); font-size: 13px; pointer-events: none; }
+
+.video-link { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font-size: 12px; color: var(--info); }
+.ptz-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.ptz-btn { min-height: 44px; display: flex; align-items: center; justify-content: center; padding: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
+.ptz-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+
+.stepper { display: grid; grid-template-columns: 44px 1fr 44px; gap: 6px; align-items: center; }
+.stepper .btn { width: auto; min-height: 32px; padding: 4px; }
+.stepper .step-val { text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; background: var(--input-bg);
+  border: 1px solid var(--input-border); border-radius: 3px; padding: 6px 0; }
+.panel-body .form-group:last-child { margin-bottom: 0; }
+.row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.row-actions .btn { width: auto; flex: 1 1 140px; }
+.kv-note { font-size: 11px; color: var(--fg-dim); margin-top: 8px; }
+.err-line { min-height: 16px; font-size: 12px; color: var(--warn); margin: 0 0 8px; }
+.ev-wrap { max-height: 300px; overflow-y: auto; }
+.ev-wrap .log-table td:first-child { white-space: nowrap; color: var(--fg-dim); }
+</style>
+</head>
+<body>
+
+<!-- Connection dialog -->
+<div class="modal-overlay" id="urlModal" hidden>
+  <div class="modal-box">
+    <h3>Verbindung zur Kamera</h3>
+    <p>IP-Adresse und Port der Kamera. Die Seite speichert keine Zugangsdaten: Sobald das Live-Bild startet, fragt der Browser selbst nach Benutzer und Passwort der Kamera.</p>
+    <div class="form-group"><label for="inHost">Host / IP-Adresse</label><input class="form-control" id="inHost" autocomplete="off" spellcheck="false" placeholder="192.168.1.144"></div>
+    <div class="form-group"><label for="inPort">Port</label><input class="form-control" id="inPort" inputmode="numeric" autocomplete="off" placeholder="8080"></div>
+    <div class="err-line" id="connErr"></div>
+    <div class="save-bar"><button class="btn" id="btnConnect">Verbinden</button></div>
+  </div>
+</div>
+
+<!-- Confirmation dialog -->
+<div class="modal-overlay" id="confirmModal" hidden>
+  <div class="modal-box">
+    <h3 id="confirmTitle"></h3>
+    <p id="confirmBody"></p>
+    <div class="save-bar">
+      <button class="btn btn-secondary" id="confirmCancel">Abbrechen</button>
+      <button class="btn btn-danger" id="confirmOk">Ausführen</button>
+    </div>
+  </div>
+</div>
+
+<div class="shell">
+  <nav class="nav-rail" aria-label="Hauptnavigation">
+    <div class="nav-logo">
+      <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect x="8" y="8" width="64" height="16" rx="2" fill="#005A9A"/>
+        <path d="M8 30 Q16 26 24 30 Q32 34 40 30 Q48 26 56 30 Q64 34 72 30 L72 46 Q64 50 56 46 Q48 42 40 46 Q32 50 24 46 Q16 42 8 46 Z" fill="#F39200"/>
+        <rect x="8" y="54" width="64" height="16" rx="2" fill="#005A9A"/>
+      </svg>
+    </div>
+    <div class="nav-items">
+      <button class="nav-item active" data-page="camera" data-tip="Kamera">
+        <svg viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg><span>Kamera</span>
+      </button>
+      <button class="nav-item" data-page="status" data-tip="Status">
+        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>Status</span>
+      </button>
+      <button class="nav-item" data-page="maintenance" data-tip="Wartung">
+        <svg viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg><span>Wartung</span>
+      </button>
+    </div>
+    <div class="nav-bottom">
+      <button class="nav-item" data-page="log" data-tip="Log">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>Log</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-alarm err" id="alarmBox">
+        <div class="alarm-icon"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+        <div class="alarm-text"><div class="alarm-title" id="alarmTitle">Nicht verbunden</div><div class="alarm-detail" id="alarmDetail">Verbindung herstellen</div></div>
+      </div>
+      <div class="topbar-status-boxes">
+        <div class="status-box" id="sboxAlarm">Alarm<div class="badge hidden" id="sboxAlarmBadge">!</div></div>
+        <div class="status-box" id="sboxVideo">Video</div>
+        <div class="status-box" id="sboxCtl">Steuerung</div>
+      </div>
+      <div class="topbar-meta"><div class="topbar-id" id="deviceId">–</div><div class="topbar-sub" id="deviceSub">IP-Kamera</div></div>
+    </header>
+
+    <div class="subbar">
+      <span class="star">☆</span><span class="page-title" id="pageTitle">Kamera</span>
+      <div style="margin-left:auto;display:flex;gap:12px;align-items:center;">
+        <div class="conn-indicator"><div class="conn-dot offline" id="connDot"></div><span id="connLabel">Nicht verbunden</span></div>
+        <div class="subbar-right" id="clockDisplay">–</div>
+      </div>
+    </div>
+
+    <!-- ===== Page: Kamera ===== -->
+    <div class="page-content active" id="page-camera">
+      <div class="material-bar" style="margin-bottom:10px">
+        <div class="mat-cell"><div class="label">Kamera</div><div class="value" id="matName">–</div></div>
+        <div class="mat-cell"><div class="label">Video</div><div class="value" id="matVideo">–</div></div>
+        <div class="mat-cell"><div class="label">Auflösung</div><div class="value" id="matRes">–</div></div>
+        <div class="mat-cell"><div class="label">Bildrate</div><div class="value" id="matRate">–</div></div>
+        <div class="mat-cell"><div class="label">Alarm</div><div class="value" id="matAlarm">–</div></div>
+        <div class="mat-cell"><div class="label">Zugriff</div><div class="value" id="matAccess">–</div></div>
+      </div>
+      <div class="cam-layout">
+        <div>
+          <div class="panel">
+            <div class="panel-header">Schwenk / Neigen</div>
+            <div class="panel-body">
+              <div class="ptz-pad" id="ptzPad">
+                <button class="btn ptz-btn needs-ctl" data-dir="lu" aria-label="Links oben"><svg viewBox="0 0 24 24"><line x1="17" y1="17" x2="7" y2="7"/><polyline points="7 17 7 7 17 7"/></svg></button>
+                <button class="btn ptz-btn needs-ctl" data-dir="up" aria-label="Hoch"><svg viewBox="0 0 24 24"><polyline points="6 15 12 9 18 15"/></svg></button>
+                <button class="btn ptz-btn needs-ctl" data-dir="ru" aria-label="Rechts oben"><svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></button>
+                <button class="btn ptz-btn needs-ctl" data-dir="left" aria-label="Links"><svg viewBox="0 0 24 24"><polyline points="15 6 9 12 15 18"/></svg></button>
+                <button class="btn ptz-btn btn-secondary needs-ctl" id="btnCenter" aria-label="Zentrieren" title="Zentrieren"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/></svg></button>
+                <button class="btn ptz-btn needs-ctl" data-dir="right" aria-label="Rechts"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></button>
+                <button class="btn ptz-btn needs-ctl" data-dir="ld" aria-label="Links unten"><svg viewBox="0 0 24 24"><line x1="17" y1="7" x2="7" y2="17"/><polyline points="17 17 7 17 7 7"/></svg></button>
+                <button class="btn ptz-btn needs-ctl" data-dir="down" aria-label="Runter"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+                <button class="btn ptz-btn needs-ctl" data-dir="rd" aria-label="Rechts unten"><svg viewBox="0 0 24 24"><line x1="7" y1="7" x2="17" y2="17"/><polyline points="17 7 17 17 7 17"/></svg></button>
+              </div>
+              <div class="ctrl-buttons grid2" style="margin-top:8px">
+                <button class="btn btn-secondary needs-ctl" id="btnVPatrol">Auto vertikal</button>
+                <button class="btn btn-secondary needs-ctl" id="btnVPatrolStop">Stop vertikal</button>
+                <button class="btn btn-secondary needs-ctl" id="btnHPatrol">Auto horizontal</button>
+                <button class="btn btn-secondary needs-ctl" id="btnHPatrolStop">Stop horizontal</button>
+                <button class="btn btn-stop wide" id="btnStop">STOP</button>
+              </div>
+              <div class="ctrl-hint" id="ctlHint"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">Bild
+              <button class="btn btn-small btn-secondary" id="btnParams">Aktualisieren</button>
+            </div>
+            <div class="panel-body">
+              <div class="form-group"><label for="resSel">Auflösung</label>
+                <select class="form-control needs-ctl" id="resSel"><option value="2">160 × 120</option><option value="8">320 × 240</option><option value="32">640 × 480</option></select></div>
+              <div class="form-group"><label for="viewSel">Anzeige</label>
+                <select class="form-control" id="viewSel"><option value="stream">Videostrom</option><option value="snap">Einzelbilder (Snapshot)</option></select></div>
+              <div class="form-group"><label for="rateSel">Bildrate (Videostrom)</label>
+                <select class="form-control" id="rateSel"></select></div>
+              <div class="form-group"><label for="modeSel">Modus</label>
+                <select class="form-control needs-ctl" id="modeSel"><option value="0">50 Hz</option><option value="1">60 Hz</option><option value="2">Draußen</option></select></div>
+              <div class="form-group"><label>Helligkeit</label>
+                <div class="stepper"><button class="btn btn-secondary needs-ctl" id="brMinus" aria-label="Helligkeit verringern">−</button><span class="step-val" id="brVal">–</span><button class="btn btn-secondary needs-ctl" id="brPlus" aria-label="Helligkeit erhöhen">+</button></div></div>
+              <div class="form-group"><label>Kontrast</label>
+                <div class="stepper"><button class="btn btn-secondary needs-ctl" id="ctMinus" aria-label="Kontrast verringern">−</button><span class="step-val" id="ctVal">–</span><button class="btn btn-secondary needs-ctl" id="ctPlus" aria-label="Kontrast erhöhen">+</button></div></div>
+              <div class="checkbox-row"><input type="checkbox" id="chkRev" class="needs-ctl"><label for="chkRev">Um 180° drehen</label></div>
+              <div class="checkbox-row"><input type="checkbox" id="chkMir" class="needs-ctl"><label for="chkMir">Spiegeln</label></div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="panel video-panel">
+            <div class="panel-header">
+              <span>Live-Bild <span class="live-dot hidden" id="liveDot"></span></span>
+              <span class="vp-actions">
+                <button class="btn btn-small" id="btnVid">Video stoppen</button>
+                <button class="btn btn-small btn-secondary" id="btnVidReload">Neu laden</button>
+                <button class="btn btn-small btn-secondary" id="btnSnap">Schnappschuss</button>
+              </span>
+            </div>
+            <div class="video-wrap">
+              <iframe id="camFrame" title="Live-Bild der Kamera" src="about:blank" scrolling="no"></iframe>
+              <img id="camImg" alt="Live-Bild der Kamera">
+              <div class="video-msg" id="videoMsg">Nicht verbunden</div>
+              <a class="video-link hidden" id="videoLink" target="_blank" rel="noopener">Videostrom direkt in neuem Tab öffnen</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Page: Status ===== -->
+    <div class="page-content" id="page-status">
+      <div class="settings-grid">
+        <div class="panel">
+          <div class="panel-header">Gerät <button class="btn btn-small btn-secondary" id="btnStatusReload">Aktualisieren</button></div>
+          <div class="panel-body"><div class="status-rows">
+            <div class="status-row"><span class="s-label">Kameraname</span><span class="s-val" id="stAlias">–</span></div>
+            <div class="status-row"><span class="s-label">Firmware-Version</span><span class="s-val" id="stSys">–</span></div>
+            <div class="status-row"><span class="s-label">Oberflächen-Version</span><span class="s-val" id="stApp">–</span></div>
+            <div class="status-row"><span class="s-label">MAC (LAN)</span><span class="s-val" id="stMacLan">–</span></div>
+            <div class="status-row"><span class="s-label">MAC (WLAN)</span><span class="s-val" id="stMacWlan">–</span></div>
+          </div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">Zustand</div>
+          <div class="panel-body"><div class="status-rows">
+            <div class="status-row"><span class="s-label">Alarmstatus</span><span class="s-val" id="stAlarm">–</span></div>
+            <div class="status-row"><span class="s-label">DDNS-Status</span><span class="s-val" id="stDdns">–</span></div>
+            <div class="status-row"><span class="s-label">Gerätezeit</span><span class="s-val" id="stTime">–</span></div>
+            <div class="status-row"><span class="s-label">Zeitzone</span><span class="s-val" id="stTz">–</span></div>
+            <div class="status-row"><span class="s-label">Temperatur</span><span class="s-val" id="stTemp">–</span></div>
+            <div class="status-row"><span class="s-label">Luftfeuchte</span><span class="s-val" id="stHum">–</span></div>
+          </div>
+          <div class="kv-note">Temperatur und Luftfeuchte erscheinen nur, wenn die Kamera Werte ungleich 0 liefert.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Page: Wartung ===== -->
+    <div class="page-content" id="page-maintenance">
+      <div class="settings-grid">
+        <div class="panel">
+          <div class="panel-header">Kameraname</div>
+          <div class="panel-body">
+            <div class="form-group"><label for="inAlias">Name</label><input class="form-control needs-admin" id="inAlias" maxlength="64"></div>
+            <div class="save-bar"><button class="btn btn-secondary needs-admin" id="btnAliasReload">Neu laden</button><button class="btn needs-admin" id="btnAliasSet">Setzen</button></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">Datum &amp; Zeit</div>
+          <div class="panel-body">
+            <div class="status-rows" style="padding-top:0;margin-bottom:12px"><div class="status-row"><span class="s-label">Gerätezeit</span><span class="s-val" id="mtNow">–</span></div></div>
+            <div class="form-group"><label for="tzSel">Zeitzone</label><select class="form-control needs-admin" id="tzSel"></select></div>
+            <div class="checkbox-row"><input type="checkbox" id="chkNtp" class="needs-admin"><label for="chkNtp">Mit NTP-Server synchronisieren</label></div>
+            <div class="form-group" id="ntpGroup" style="display:none"><label for="ntpSel">NTP-Server</label>
+              <select class="form-control needs-admin" id="ntpSel"><option value="time.nist.gov">time.nist.gov</option><option value="time.kriss.re.kr">time.kriss.re.kr</option><option value="time.windows.com">time.windows.com</option><option value="time.nuri.net">time.nuri.net</option><option value="...">… (eigener Server)</option></select>
+              <input class="form-control needs-admin" id="ntpInp" maxlength="64" style="display:none;margin-top:6px" spellcheck="false"></div>
+            <div class="checkbox-row"><input type="checkbox" id="chkSyncPc" class="needs-admin"><label for="chkSyncPc">Mit PC-Zeit synchronisieren</label></div>
+            <div class="save-bar"><button class="btn btn-secondary needs-admin" id="btnTimeReload">Neu laden</button><button class="btn needs-admin" id="btnTimeSet">Setzen</button></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">Neustart</div>
+          <div class="panel-body">
+            <p style="margin:0 0 10px;color:var(--fg-dim);font-size:12px">Die Kamera ist danach etwa 30 Sekunden nicht erreichbar.</p>
+            <button class="btn btn-danger needs-admin" id="btnReboot">Kamera neu starten</button>
+            <div class="progress-wrap hidden" id="rebootProg"><div class="progress-fill" id="rebootFill" style="width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="ctrl-hint" id="mtHint" style="margin-top:10px"></div>
+    </div>
+
+    <!-- ===== Page: Log ===== -->
+    <div class="page-content" id="page-log">
+      <div class="settings-grid" style="grid-template-columns:1fr">
+        <div class="panel">
+          <div class="panel-header">Kamera-Log <button class="btn btn-small btn-secondary needs-admin" id="btnLogLoad">Laden</button></div>
+          <pre class="devlog" id="devLog">Noch nicht geladen.</pre>
+        </div>
+        <div class="panel">
+          <div class="panel-header">Ereignisse dieser Seite</div>
+          <div class="ev-wrap">
+            <table class="log-table"><thead><tr><th>Zeit</th><th>Stufe</th><th>Meldung</th></tr></thead><tbody id="evBody"></tbody></table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+(function () {
+'use strict';
+
+/* ---------- constants ---------- */
+const $ = (id) => document.getElementById(id);
+const G = (n) => window[n];                 // globals defined by the camera's *.cgi scripts
+const C = { DOWN: 0, STOP: 1, UP: 2, RIGHT: 4, LEFT: 6, CENTER: 25, VPATROL: 26, VPATROL_STOP: 27,
+            HPATROL: 28, HPATROL_STOP: 29, RD: 90, LD: 91, RU: 92, LU: 93 };
+const POLL_MS = 3000, POLL_MS_VIDEO = 10000, TIMEOUT_MS = 4000, REBOOT_MS = 30000;
+const RATES = [['0','Volle Geschw.'],['1','20 fps'],['3','15 fps'],['6','10 fps'],['11','5 fps'],['12','4 fps'],['13','3 fps'],
+               ['14','2 fps'],['15','1 fps'],['17','1 Bild / 2 s'],['19','1 Bild / 3 s'],['21','1 Bild / 4 s'],['23','1 Bild / 5 s']];
+const RES = { '2': '160 × 120', '8': '320 × 240', '32': '640 × 480' };
+const LEVELS = ['Anonym', 'Gast', 'Benutzer', 'Administrator'];   // index = pri (>=2 control, >=3 maintenance)
+const PAGES = { camera: 'Kamera', status: 'Status', maintenance: 'Wartung', log: 'Log' };
+const TZ = [[39600,'(GMT -11:00) Midway, Samoa'],[36000,'(GMT -10:00) Hawaii'],[32400,'(GMT -09:00) Alaska'],[28800,'(GMT -08:00) Pacific (USA/Kanada)'],
+  [25200,'(GMT -07:00) Mountain (USA/Kanada)'],[21600,'(GMT -06:00) Central (USA/Kanada), Mexiko-Stadt'],[18000,'(GMT -05:00) Eastern (USA/Kanada), Lima, Bogotá'],
+  [14400,'(GMT -04:00) Atlantic (Kanada), Santiago, La Paz'],[12600,'(GMT -03:30) Neufundland'],[10800,'(GMT -03:00) Brasília, Buenos Aires'],
+  [7200,'(GMT -02:00) Südgeorgien'],[3600,'(GMT -01:00) Reykjavik'],[0,'(GMT) London, Lissabon, Casablanca'],
+  [-3600,'(GMT +01:00) Brüssel, Paris, Berlin, Rom, Madrid, Stockholm'],[-7200,'(GMT +02:00) Athen, Jerusalem, Kairo, Helsinki'],
+  [-10800,'(GMT +03:00) Nairobi, Riad, Moskau'],[-12600,'(GMT +03:30) Teheran'],[-14400,'(GMT +04:00) Baku, Tiflis, Abu Dhabi'],
+  [-16200,'(GMT +04:30) Kabul'],[-18000,'(GMT +05:00) Islamabad, Karatschi, Taschkent'],[-19800,'(GMT +05:30) Mumbai, Kalkutta, Neu-Delhi'],
+  [-21600,'(GMT +06:00) Astana, Almaty, Dhaka'],[-25200,'(GMT +07:00) Bangkok, Hanoi, Jakarta'],[-28800,'(GMT +08:00) Peking, Singapur, Taipeh'],
+  [-32400,'(GMT +09:00) Seoul, Jakutsk, Tokio'],[-34200,'(GMT +09:30) Darwin'],[-36000,'(GMT +10:00) Guam, Melbourne, Sydney, Wladiwostok'],
+  [-39600,'(GMT +11:00) Magadan, Salomonen, Neukaledonien'],[-43200,'(GMT +12:00) Auckland, Wellington, Fidschi']];
+const DDNS = { 0:'Keine Aktion', 1:'Verbindung wird hergestellt …', 2:'Netzwerkfehler', 3:'DynDNS erfolgreich gestartet',
+  4:'DynDNS: Systemfehler', 5:'DynDNS: Benutzername oder Passwort falsch', 6:'DynDNS: freigeschalteter Benutzer nötig',
+  7:'DynDNS: Host-Format falsch', 8:'DynDNS: Host existiert nicht', 9:'DynDNS: Host und Benutzerkonto stimmen nicht überein',
+  10:'DynDNS: Zu viele Hosts', 11:'DynDNS: Host wurde gesperrt', 12:'DynDNS: Serverfehler', 13:'DynDNS: Falsche Antwort vom Server',
+  14:'Oray: Falsche Antwort vom Server', 15:'Oray: Benutzername oder Passwort falsch', 16:'Oray: Hostname falsch',
+  17:'Oray erfolgreich gestartet', 18:'DDNS erfolgreich gestartet', 19:'DDNS konnte nicht gestartet werden',
+  20:'Vidamax erfolgreich gestartet', 21:'Vidamax konnte nicht gestartet werden', 29:'3322: Erfolgreich gestartet',
+  30:'3322: Systemfehler', 31:'3322: Benutzername oder Passwort falsch', 32:'3322: freigeschalteter Benutzer nötig',
+  33:'3322: Host-Format falsch', 34:'3322: Host existiert nicht', 35:'3322: Host und Benutzerkonto stimmen nicht überein',
+  36:'3322: Zu viele Hosts', 37:'3322: Host wurde gesperrt', 38:'3322: Serverfehler', 39:'3322: Falsche Antwort vom Server' };
+const DDNS_OK = [3, 17, 18, 20, 29];
+const BLANK_GIF = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+
+/* ---------- state ---------- */
+const S = { host: '', port: '8080', user: '', pwd: '', started: false, online: false, hadOnline: false, authFail: false,
+            level: 0, page: 'camera', wantStream: true, streamActive: false, videoOk: false, rate: '0',
+            cam: {}, holding: false, rebootUntil: 0, pollTimer: 0, retryTimer: 0, streamAlt: false, streamErrors: 0,
+            view: 'stream', viewAuto: false, snapCount: 0, snapTimer: 0, failCount: 0 };
+const SNAP_MS = 250;
+const events = [];
+
+function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function ssGet(k) { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } }
+function ssSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+
+/* ---------- helpers ---------- */
+function base() { return 'http://' + S.host + (S.port && S.port !== '80' ? ':' + S.port : ''); }
+function qs(p) { return Object.keys(p).map((k) => k + '=' + encodeURIComponent(p[k])).join('&'); }
+// noCreds: leave user/pwd out of the URL, so the browser's cached HTTP login for the camera is used instead
+// The camera's own pages (mobile.html) put user/pwd into the URL WITHOUT encoding. Older firmware does not
+// decode %XX, so an encoded password with special characters fails. S.rawCreds sends them as typed;
+// only characters that would break the URL (&, #, %, +, space) are still encoded.
+function credEnc(v) { return S.rawCreds ? String(v).replace(/[&#%+ ]/g, (c) => encodeURIComponent(c)) : encodeURIComponent(v); }
+function url(path, params, noCreds) {
+  let q = '';
+  if (S.user !== '' && !noCreds) q = 'user=' + credEnc(S.user) + '&pwd=' + credEnc(S.pwd) + '&';
+  return base() + '/' + path + '?' + q + qs(params || {});
+}
+function fmtNum(x, d) { return (x === undefined || x === null || isNaN(x)) ? '–' : Number(x).toFixed(d); }
+function devName() { const a = G('alias'); return (a === undefined || a === '') ? (S.online ? 'Anonym' : '–') : a; }
+function rebooting() { return Date.now() < S.rebootUntil; }
+function setText(id, t, cls) { const e = $(id); e.textContent = t; if (cls !== undefined) e.className = e.className.replace(/\b(ok|warn|err|s-ok|s-warn|s-err|s-info)\b/g, '').trim() + (cls ? ' ' + cls : ''); }
+
+let toastTimer = 0;
+function toast(msg, isErr) {
+  const t = $('toast'); t.textContent = msg; t.className = 'show' + (isErr ? ' err' : '');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.className = ''; }, isErr ? 5000 : 2500);
+}
+
+function ev(level, msg) {
+  events.unshift({ t: new Date(), l: level, m: msg });
+  if (events.length > 200) events.pop();
+  if (S.page === 'log') renderEvents();
+}
+function renderEvents() {
+  const body = $('evBody'); body.textContent = '';
+  const names = { ok: 'OK', info: 'INFO', warn: 'WARN', error: 'ERROR' };
+  events.forEach((e) => {
+    const tr = document.createElement('tr');
+    const td1 = document.createElement('td'); td1.textContent = e.t.toLocaleTimeString('de-DE');
+    const td2 = document.createElement('td'); const tag = document.createElement('span');
+    tag.className = 'log-tag ' + e.l; tag.textContent = names[e.l] || e.l; td2.appendChild(tag);
+    const td3 = document.createElement('td'); td3.textContent = e.m;
+    tr.append(td1, td2, td3); body.appendChild(tr);
+  });
+}
+
+function confirmDlg(title, text, okLabel) {
+  return new Promise((resolve) => {
+    $('confirmTitle').textContent = title; $('confirmBody').textContent = text; $('confirmOk').textContent = okLabel || 'Ausführen';
+    const m = $('confirmModal'); m.hidden = false;
+    const done = (v) => { m.hidden = true; $('confirmOk').onclick = null; $('confirmCancel').onclick = null; resolve(v); };
+    $('confirmOk').onclick = () => done(true); $('confirmCancel').onclick = () => done(false);
+  });
+}
+
+/* ---------- camera I/O ---------- */
+// The camera answers its *.cgi status pages with JavaScript ("var x=...;"). A <script> tag works
+// across origins and without CORS, so it is used to read values.
+function loadVars(path, extra) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script'); let done = false; let tm = 0;
+    const fin = (ok, err) => { if (done) return; done = true; clearTimeout(tm); s.remove(); ok ? resolve() : reject(err); };
+    tm = setTimeout(() => fin(false, new Error('Zeitüberschreitung')), TIMEOUT_MS);
+    s.onload = () => fin(true);
+    s.onerror = () => fin(false, new Error(path + ' nicht lesbar'));
+    s.src = url(path, Object.assign({ t: Date.now() }, extra || {}));
+    document.head.appendChild(s);
+  });
+}
+function clearVars(names) { names.forEach((n) => { window[n] = undefined; }); }
+
+// Commands are fire-and-forget (no-cors): the reply cannot be read, so the page reports "gesendet".
+async function sendCmd(path, params, label, quiet) {
+  if (!S.started) { toast('Nicht verbunden', true); return false; }
+  const opts = { mode: 'no-cors', cache: 'no-store', credentials: 'include' };   // browser login is sent along
+  if (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) opts.signal = AbortSignal.timeout(TIMEOUT_MS);
+  try {
+    await fetch(url(path, params), opts);
+    if (!quiet) { ev('ok', label + ': gesendet'); toast(label + ': gesendet'); }
+    return true;
+  } catch (e) {
+    ev('error', label + ': Fehler – ' + ((e && e.message) || e)); toast(label + ': Fehler', true);
+    return false;
+  }
+}
+function camCtl(param, value, label) { return sendCmd('camera_control.cgi', { param: param, value: value }, label); }
+
+// With a user name the login is checked with it. Without one the browser's cached HTTP login is tried;
+// if that fails the page simply stays anonymous (read-only).
+async function checkUserLater() {
+  if (!S.started || !S.online) return;
+  const before = S.level; await checkUser();
+  if (S.level !== before) { ev('ok', 'Angemeldet als ' + LEVELS[S.level]); if (S.level >= 1) await loadCamParams(); renderAll(); }
+}
+async function checkUser() {
+  S.authFail = false; S.level = 0;
+  clearVars(['user', 'pri']);
+  try {
+    await loadVars('check_user.cgi');
+    if (G('user') === undefined) throw new Error('Keine Antwort');
+    S.level = parseInt(G('pri'), 10) || 0;
+  } catch (e) { if (S.user !== '') S.authFail = true; }
+}
+
+async function loadCamParams() {
+  clearVars(['resolution', 'mode', 'brightness', 'contrast', 'flip']);
+  try {
+    await loadVars('get_camera_params.cgi');
+    if (G('resolution') === undefined) throw new Error('Keine Parameter');
+    S.cam = { resolution: String(G('resolution')), mode: String(G('mode')), brightness: Number(G('brightness')),
+              contrast: Number(G('contrast')), flip: Number(G('flip')) || 0 };
+    $('resSel').value = S.cam.resolution; $('modeSel').value = S.cam.mode;
+    $('chkRev').checked = !!(S.cam.flip & 1); $('chkMir').checked = !!(S.cam.flip & 2);
+  } catch (e) { S.cam = {}; ev('warn', 'Kameraparameter nicht lesbar (Anmeldung nötig?)'); }
+  renderAll();
+}
+
+/* ---------- video stream ---------- */
+function streamWanted() {
+  return S.started && S.online && S.wantStream && S.page === 'camera' && !document.hidden && !rebooting();
+}
+// Some firmware accepts user/pwd in the stream URL, some only the browser's HTTP login. After a failed
+// attempt the other way is tried on the next retry.
+function startStream() {
+  const img = $('camImg'); S.videoOk = false; S.streamActive = true;
+  const wrap = document.querySelector('.video-wrap');
+  if (S.view === 'snap') {                                  // single images (needs the browser login from the stream frame first)
+    wrap.classList.remove('frame-on'); img.src = url('snapshot.cgi', { count: ++S.snapCount });
+  } else {
+    // The stream runs in an iframe: there the browser shows its own login dialog when the camera asks for it.
+    wrap.classList.add('frame-on'); S.videoOk = true;
+    const dim = { '2': [160, 120], '8': [320, 240], '32': [640, 480] }[S.cam.resolution] || [640, 480];   // frame = image size, no white margin
+    $('camFrame').style.width = dim[0] + 'px'; $('camFrame').style.height = dim[1] + 'px';
+    $('camFrame').src = url('videostream.cgi', { rate: S.rate });
+    setTimeout(() => { if (S.level < 1) checkUserLater(); }, 2000);
+  }
+  renderAll();
+}
+function stopStream() {
+  clearTimeout(S.snapTimer);
+  if (!S.streamActive) return;
+  S.streamActive = false; S.videoOk = false; $('camImg').src = BLANK_GIF; $('camFrame').src = 'about:blank';   // aborts the MJPEG connection
+  renderAll();
+}
+function syncStream() {
+  const want = streamWanted();
+  if (want && !S.streamActive) startStream();
+  else if (!want && S.streamActive) stopStream();
+}
+function restartStream() { stopStream(); syncStream(); }
+$('camImg').addEventListener('load', () => {
+  if (!S.streamActive) return;
+  const was = S.videoOk;
+  S.videoOk = true; S.streamErrors = 0; if (S.user !== '') lsSet('ims_cam_alt', S.streamAlt ? '1' : '0');   // remember the working login method
+  if (!was) renderAll();
+  if (S.view === 'snap') {                                   // next single image
+    clearTimeout(S.snapTimer);
+    S.snapTimer = setTimeout(() => {
+      if (S.streamActive && S.view === 'snap') $('camImg').src = url('snapshot.cgi', { count: ++S.snapCount }, S.streamAlt);
+    }, SNAP_MS);
+  }
+});
+$('camImg').addEventListener('error', () => {
+  if (!S.streamActive) return;
+  S.videoOk = false; S.streamActive = false; S.streamErrors++;
+  if (S.user !== '') S.streamAlt = !S.streamAlt;          // next try: the other login method
+  ev('warn', (S.view === 'snap' ? 'Einzelbild' : 'Videostrom') + ' nicht erhalten (Versuch ' + S.streamErrors + ', Anmeldung '
+      + (S.user === '' ? 'über Browser' : (S.streamAlt ? 'über Browser' : 'in der URL')) + ')');
+  let delay = S.streamErrors === 1 && S.user !== '' ? 300 : 5000;   // first failure: try the other login method at once
+  if (false) {   // stream does not work at all -> single images
+    S.view = 'snap'; S.viewAuto = true; S.streamErrors = 0; delay = 300; $('viewSel').value = 'snap';
+    ev('warn', 'Videostrom nicht verfügbar – wechsle auf Einzelbild-Modus');
+  }
+  renderAll();
+  clearTimeout(S.retryTimer); S.retryTimer = setTimeout(syncStream, delay);   // later retries every 5 s (e.g. after a reboot)
+});
+
+/* ---------- PTZ ---------- */
+function dirCmd(d) {
+  const rev = (S.cam.flip || 0) & 1, mir = (S.cam.flip || 0) & 2;   // image reversed / mirrored -> swap directions
+  let h = '', v = '';
+  if (d === 'up') v = 'u'; else if (d === 'down') v = 'd'; else if (d === 'left') h = 'l'; else if (d === 'right') h = 'r';
+  else { h = d[0]; v = d[1]; }                                      // lu, ru, ld, rd
+  if (rev && v) v = v === 'u' ? 'd' : 'u';
+  if (mir && h) h = h === 'l' ? 'r' : 'l';
+  return { u: C.UP, d: C.DOWN, l: C.LEFT, r: C.RIGHT, lu: C.LU, ru: C.RU, ld: C.LD, rd: C.RD }[h + v];
+}
+function holdStart(d) {
+  if (S.holding) return;
+  S.holding = true; sendCmd('decoder_control.cgi', { command: dirCmd(d) }, 'PTZ', true);
+}
+function holdEnd() {
+  if (!S.holding) return;
+  S.holding = false; sendCmd('decoder_control.cgi', { command: C.STOP }, 'PTZ Stop', true);
+}
+document.querySelectorAll('[data-dir]').forEach((b) => {
+  b.addEventListener('pointerdown', (e) => { if (b.disabled) return; e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) {} holdStart(b.dataset.dir); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((n) => b.addEventListener(n, holdEnd));
+});
+window.addEventListener('blur', holdEnd);
+window.addEventListener('pagehide', holdEnd);
+
+$('btnCenter').onclick = () => sendCmd('decoder_control.cgi', { command: C.CENTER }, 'Zentrieren');
+$('btnVPatrol').onclick = () => sendCmd('decoder_control.cgi', { command: C.VPATROL }, 'Automatik vertikal');
+$('btnVPatrolStop').onclick = () => sendCmd('decoder_control.cgi', { command: C.VPATROL_STOP }, 'Stop vertikal');
+$('btnHPatrol').onclick = () => sendCmd('decoder_control.cgi', { command: C.HPATROL }, 'Automatik horizontal');
+$('btnHPatrolStop').onclick = () => sendCmd('decoder_control.cgi', { command: C.HPATROL_STOP }, 'Stop horizontal');
+// STOP: never behind a dialog; also ends both patrols.
+$('btnStop').onclick = async () => {
+  S.holding = false;
+  await sendCmd('decoder_control.cgi', { command: C.STOP }, 'STOP');
+  await sendCmd('decoder_control.cgi', { command: C.VPATROL_STOP }, 'Stop vertikal', true);
+  await sendCmd('decoder_control.cgi', { command: C.HPATROL_STOP }, 'Stop horizontal', true);
+};
+
+/* ---------- image parameters ---------- */
+$('resSel').onchange = () => { camCtl(0, $('resSel').value, 'Auflösung'); S.cam.resolution = $('resSel').value; renderAll(); setTimeout(restartStream, 2000); };
+$('modeSel').onchange = () => { camCtl(3, $('modeSel').value, 'Modus'); S.cam.mode = $('modeSel').value; };
+function stepBr(d) {
+  const v = Math.round((S.cam.brightness || 0) / 16), n = Math.max(0, Math.min(15, v + d));
+  if (n === v) return; S.cam.brightness = n * 16; camCtl(1, n * 16, 'Helligkeit'); renderAll();
+}
+function stepCt(d) {
+  const v = S.cam.contrast || 0, n = Math.max(0, Math.min(6, v + d));
+  if (n === v) return; S.cam.contrast = n; camCtl(2, n, 'Kontrast'); renderAll();
+}
+$('brMinus').onclick = () => stepBr(-1); $('brPlus').onclick = () => stepBr(1);
+$('ctMinus').onclick = () => stepCt(-1); $('ctPlus').onclick = () => stepCt(1);
+function setFlip() {
+  S.cam.flip = ($('chkRev').checked ? 1 : 0) | ($('chkMir').checked ? 2 : 0);
+  camCtl(5, S.cam.flip, 'Bild drehen/spiegeln');
+}
+$('chkRev').onchange = setFlip; $('chkMir').onchange = setFlip;
+RATES.forEach((r) => { const o = document.createElement('option'); o.value = r[0]; o.textContent = r[1]; $('rateSel').appendChild(o); });
+$('rateSel').onchange = () => { S.rate = $('rateSel').value; lsSet('ims_cam_rate', S.rate); renderAll(); restartStream(); };
+$('viewSel').onchange = () => {
+  S.view = $('viewSel').value; S.viewAuto = false; S.streamErrors = 0; lsSet('ims_cam_view', S.view); restartStream();
+};
+$('btnParams').onclick = () => loadCamParams();
+
+$('btnVid').onclick = () => { S.wantStream = !S.wantStream; syncStream(); renderAll(); };
+$('btnVidReload').onclick = () => { S.wantStream = true; restartStream(); renderAll(); };
+$('btnSnap').onclick = () => { if (S.started) window.open(url('snapshot.cgi', { t: Date.now() }), '_blank', 'noopener'); else toast('Nicht verbunden', true); };
+
+/* ---------- maintenance ---------- */
+TZ.forEach((z) => { const o = document.createElement('option'); o.value = String(z[0]); o.textContent = z[1]; $('tzSel').appendChild(o); });
+function ntpUi() {
+  const on = $('chkNtp').checked; $('ntpGroup').style.display = on ? '' : 'none';
+  const custom = $('ntpSel').value === '...'; $('ntpInp').style.display = on && custom ? '' : 'none';
+  if (!custom) $('ntpInp').value = $('ntpSel').value;
+}
+$('chkNtp').onchange = ntpUi; $('ntpSel').onchange = ntpUi;
+$('chkSyncPc').onchange = () => {
+  if ($('chkSyncPc').checked) $('tzSel').value = String(new Date().getTimezoneOffset() * 60);
+  else if (G('tz') !== undefined) $('tzSel').value = String(G('tz'));
+};
+async function loadMaint() {
+  clearVars(['now', 'tz', 'ntp_enable', 'ntp_svr']);
+  try {
+    await loadVars('get_params.cgi');
+    $('inAlias').value = G('alias') || '';
+    $('mtNow').textContent = new Date(1000 * G('now')).toLocaleString('de-DE');
+    $('tzSel').value = String(G('tz')); $('chkNtp').checked = !!Number(G('ntp_enable'));
+    const sv = G('ntp_svr') || ''; $('ntpSel').value = sv; if ($('ntpSel').value !== sv) $('ntpSel').value = '...';
+    $('ntpInp').value = sv; ntpUi();
+  } catch (e) { ev('warn', 'Parameter nicht lesbar (Administrator-Anmeldung nötig?)'); toast('Parameter nicht lesbar', true); }
+  renderAll();
+}
+$('btnAliasReload').onclick = loadMaint; $('btnTimeReload').onclick = loadMaint;
+$('btnAliasSet').onclick = async () => {
+  if (await sendCmd('set_alias.cgi', { alias: $('inAlias').value, next_url: 'alias.htm' }, 'Kameraname')) setTimeout(poll, 1000);
+};
+$('btnTimeSet').onclick = async () => {
+  let tz = $('tzSel').value, now = 0;
+  if ($('chkSyncPc').checked) { const t = new Date(); tz = String(t.getTimezoneOffset() * 60); now = Math.floor(t.getTime() / 1000); }
+  const p = { next_url: 'datetime.htm', ntp_svr: $('ntpInp').value, tz: tz, ntp_enable: $('chkNtp').checked ? 1 : 0 };
+  if (now) p.now = now;
+  if (await sendCmd('set_datetime.cgi', p, 'Datum/Zeit')) setTimeout(loadMaint, 1500);
+};
+$('btnReboot').onclick = async () => {
+  const ok = await confirmDlg('Kamera neu starten?', 'Die Kamera wird neu gestartet und ist etwa 30 Sekunden nicht erreichbar. Das Live-Bild wird getrennt.', 'Neu starten');
+  if (!ok) return;
+  if (await sendCmd('reboot.cgi', { next_url: 'reboot.htm' }, 'Neustart')) { S.rebootUntil = Date.now() + REBOOT_MS; syncStream(); renderAll(); }
+};
+async function loadLog() {
+  clearVars(['log_text']);
+  try { await loadVars('get_log.cgi'); $('devLog').textContent = G('log_text') || '(leer)'; }
+  catch (e) { $('devLog').textContent = 'Log nicht lesbar (Administrator-Anmeldung nötig?)'; ev('warn', 'Log nicht lesbar'); }
+}
+$('btnLogLoad').onclick = loadLog;
+$('btnStatusReload').onclick = () => { loadStatusPage(); };
+async function loadStatusPage() {
+  clearVars(['mac']);
+  try { await loadVars('get_wifi_mac.cgi'); } catch (e) { /* needs login */ }
+  await poll();
+  renderAll();
+}
+
+/* ---------- rendering ---------- */
+function macFmt(v) {
+  if (!v) return '–';
+  const s = String(v).toUpperCase().replace(/\s+/g, '');
+  return s.length >= 12 ? s.match(/.{2}/g).slice(0, 6).join(':') : s;
+}
+function tzText(tz) {
+  if (tz === undefined) return '–';
+  const m = -Number(tz) / 60, sign = m >= 0 ? '+' : '-', a = Math.abs(m);
+  return 'GMT ' + sign + String(Math.floor(a / 60)).padStart(2, '0') + ':' + String(a % 60).padStart(2, '0');
+}
+function alarmText(a) { return a === 1 ? 'Bewegungserkennung Alarm' : a === 2 ? 'Input Alarm' : a === 0 ? 'Kein Alarm' : '–'; }
+
+function renderHeader() {
+  const box = $('alarmBox'); let cls = 'err', title, detail;
+  const alarm = G('alarm_status');
+  if (!S.started) { title = 'Nicht verbunden'; detail = 'Verbindung herstellen (Navigation unten)'; }
+  else if (rebooting()) { cls = 'warn'; title = 'Kamera startet neu'; detail = 'Bitte warten – nicht ausschalten'; }
+  else if (!S.online) { title = 'Keine Verbindung'; detail = S.host + ':' + S.port + ' antwortet nicht'; }
+  else if (S.authFail) { title = 'Anmeldung fehlgeschlagen'; detail = 'Benutzer oder Passwort prüfen'; }
+  else {
+    cls = alarm === 0 ? 'ok' : 'err';
+    title = devName() + ' · ' + alarmText(alarm);
+    const tstr = G('now') !== undefined ? new Date(1000 * G('now')).toLocaleTimeString('de-DE') : '–';
+    detail = 'Zugriff: ' + LEVELS[S.level] + ' | ' + (RES[S.cam.resolution] || '–') + ' | Gerätezeit ' + tstr;
+  }
+  box.className = 'topbar-alarm ' + cls; $('alarmTitle').textContent = title; $('alarmDetail').textContent = detail;
+
+  const alarmOn = S.online && alarm !== 0 && alarm !== undefined;
+  $('sboxAlarm').className = 'status-box' + (S.online && alarm === 0 ? ' on' : ''); $('sboxAlarmBadge').classList.toggle('hidden', !alarmOn);
+  const paused = S.online && !rebooting() && !S.streamActive;       // stopped on purpose (button, other page, hidden tab)
+  $('sboxVideo').className = 'status-box' + (S.videoOk ? ' on' : (paused ? ' warn' : ''));
+  $('sboxCtl').className = 'status-box' + (S.online && S.level >= 2 ? ' on' : (S.online ? ' warn' : ''));
+  $('deviceId').textContent = S.started ? devName() : '–';
+  $('deviceSub').textContent = S.started ? S.host + ':' + S.port : 'IP-Kamera';
+  $('connDot').className = 'conn-dot ' + (S.online && !S.authFail && !rebooting() ? 'online' : 'offline');
+  $('connLabel').textContent = !S.started ? 'Nicht verbunden' : rebooting() ? 'Neustart' : !S.online ? 'Keine Verbindung' : S.authFail ? 'Anmeldung fehlgeschlagen' : 'Verbunden';
+}
+function renderMaterial() {
+  const on = S.online;
+  setText('matName', on ? devName() : '–', '');
+  setText('matVideo', !on ? '–' : S.videoOk ? (S.view === 'snap' ? 'Live (Einzelbild)' : 'Gestartet') : S.wantStream ? 'Kein Signal' : 'Gestoppt', !on ? '' : S.videoOk ? 'ok' : 'warn');
+  setText('matRes', RES[S.cam.resolution] || '–', '');
+  const r = RATES.find((x) => x[0] === S.rate); setText('matRate', r ? r[1] : '–', '');
+  const a = G('alarm_status');
+  setText('matAlarm', on ? alarmText(a) : '–', !on ? '' : a === 0 ? 'ok' : 'err');
+  setText('matAccess', on ? LEVELS[S.level] : '–', !on ? '' : S.level >= 2 ? 'ok' : 'warn');
+}
+function renderVideo() {
+  const msg = $('videoMsg'), dot = $('liveDot');
+  let t = '';
+  if (!S.started) t = 'Nicht verbunden';
+  else if (rebooting()) t = 'Kamera startet neu …';
+  else if (!S.online) t = 'Keine Verbindung zur Kamera';
+  else if (!S.wantStream) t = 'Video gestoppt';
+  else if (S.page !== 'camera') t = '';
+  else if (!S.videoOk) t = S.streamErrors === 0 ? (S.view === 'snap' ? 'Hole Einzelbild …' : 'Verbinde mit Videostrom …')
+    : 'Kein Videosignal – Anmeldung abgelehnt oder die Kamera hat keine freie Verbindung (Video in einem anderen Tab offen?). Neuer Versuch läuft … Details unter „Log“.';
+  msg.textContent = t; msg.style.display = t ? '' : 'none';
+  const lk = $('videoLink'), showLk = S.started && S.online && S.wantStream && S.page === 'camera' && !S.videoOk && S.streamErrors > 0;
+  lk.classList.toggle('hidden', !showLk);
+  if (showLk) lk.href = base() + (S.view === 'snap' ? '/snapshot.cgi' : '/videostream.cgi?rate=' + encodeURIComponent(S.rate));   // plain link, no password in it
+  dot.classList.toggle('hidden', !S.videoOk);
+  $('camImg').style.visibility = S.videoOk ? 'visible' : 'hidden';
+  if (S.view !== 'snap' && S.streamActive) msg.style.display = 'none';
+  $('btnVid').textContent = S.wantStream ? 'Video stoppen' : 'Video starten';
+}
+function renderControls() {
+  const reb = rebooting();
+  const ctl = S.online && S.level >= 2 && !reb, adm = S.online && S.level >= 3 && !reb;
+  document.querySelectorAll('.needs-ctl').forEach((e) => { e.disabled = !ctl; });
+  document.querySelectorAll('.needs-admin').forEach((e) => { e.disabled = !adm; });
+  $('btnStop').disabled = !(S.online && !reb);
+  $('btnSnap').disabled = !S.online; $('btnVid').disabled = !S.online; $('btnVidReload').disabled = !S.online;
+  $('btnParams').disabled = !S.online;
+  $('ctlHint').textContent = !S.started ? '' : !S.online ? 'Keine Verbindung zur Kamera' : S.level < 1 ? 'Noch nicht angemeldet – Anmeldefenster des Browsers beim Live-Bild bestätigen' : S.level < 2 ? 'Steuerung erfordert Anmeldung als Benutzer oder Administrator' : '';
+  $('mtHint').textContent = !S.started ? '' : (S.level < 3 ? 'Wartung erfordert Anmeldung als Administrator' : '');
+  $('brVal').textContent = Number.isFinite(S.cam.brightness) ? String(Math.round(S.cam.brightness / 16)) : '–';
+  $('ctVal').textContent = Number.isFinite(S.cam.contrast) ? String(S.cam.contrast) : '–';
+  $('rateSel').value = S.rate; $('viewSel').value = S.view; $('rateSel').disabled = S.view === 'snap';
+}
+function renderStatusPage() {
+  const on = S.online, v = (n) => (on && G(n) !== undefined ? G(n) : undefined);
+  $('stAlias').textContent = on ? devName() : '–';
+  $('stSys').textContent = v('sys_ver') || '–'; $('stApp').textContent = v('app_ver') || '–';
+  $('stMacLan').textContent = on ? macFmt(G('id')) : '–'; $('stMacWlan').textContent = on ? macFmt(G('mac')) : '–';
+  const a = v('alarm_status'); setText('stAlarm', on ? alarmText(a) : '–', on ? (a === 0 ? 's-ok' : 's-err') : '');
+  const d = v('ddns_status');
+  let dt = '–', dc = '';
+  if (d !== undefined) {
+    dt = DDNS[d] !== undefined ? DDNS[d] : 'Status ' + d;
+    if (DDNS_OK.indexOf(d) >= 0) { dc = 's-ok'; if (G('ddns_host')) dt += ' – http://' + G('ddns_host'); }
+    else if (d === 0) dc = ''; else if (d === 1) dc = 's-warn'; else dc = 's-err';
+  }
+  setText('stDdns', dt, dc);
+  $('stTime').textContent = v('now') !== undefined ? new Date(1000 * G('now')).toLocaleString('de-DE') : '–';
+  $('stTz').textContent = tzText(v('tz'));
+  const tp = Number(v('temperature')), hu = Number(v('humidity'));
+  const sensor = on && (tp !== 0 || hu !== 0) && !isNaN(tp);
+  $('stTemp').textContent = sensor ? fmtNum(tp, 1) + ' °C' : '–'; $('stHum').textContent = sensor ? fmtNum(hu, 0) + ' %' : '–';
+}
+function renderReboot() {
+  const wrap = $('rebootProg'), reb = rebooting();
+  wrap.classList.toggle('hidden', !reb);
+  if (reb) $('rebootFill').style.width = Math.min(100, 100 * (1 - (S.rebootUntil - Date.now()) / REBOOT_MS)).toFixed(0) + '%';
+}
+function renderAll() { renderHeader(); renderMaterial(); renderVideo(); renderControls(); renderStatusPage(); renderReboot(); }
+
+/* ---------- polling and connection ---------- */
+async function poll() {
+  if (!S.started || S.polling) return;
+  S.polling = true; clearTimeout(S.pollTimer);
+  try {
+    const was = S.online;
+    clearVars(['sys_ver', 'app_ver']);
+    try {
+      await loadVars('get_status.cgi');
+      if (G('sys_ver') === undefined && G('app_ver') === undefined) throw new Error('Ungültige Antwort');
+      S.online = true; S.failCount = 0;
+    } catch (e) {
+      // a camera busy with the video can miss one status request: only the second failure in a row counts as offline
+      S.failCount++; if (S.failCount >= 2 || !was) S.online = false;
+    }
+    if (S.online && !was && S.hadOnline) {
+      ev('ok', 'Kamera wieder erreichbar'); await checkUser(); await loadCamParams();
+      S.rebootUntil = 0;
+    }
+    if (!S.online && was && !rebooting()) ev('error', 'Verbindung zur Kamera verloren');
+    if (S.online) S.hadOnline = true;
+    if (S.online && S.level < 1) await checkUserLater();
+    renderAll(); syncStream();
+  } finally { S.polling = false; }
+  S.pollTimer = setTimeout(poll, S.videoOk ? POLL_MS_VIDEO : POLL_MS);   // poll less while the video runs: the camera is slow
+}
+
+function connErr(t) { $('connErr').textContent = t; }
+async function connect() {
+  S.host = $('inHost').value.trim().replace(/^https?:\/\//, '').replace(/[\/?#].*$/, '');
+  S.port = $('inPort').value.trim() || '8080'; S.user = ''; S.pwd = '';
+  if (!S.host) { connErr('Host / IP-Adresse eingeben'); return; }
+  if (!/^\d{1,5}$/.test(S.port)) { connErr('Port ist keine Zahl'); return; }
+  $('btnConnect').disabled = true; connErr('Verbinde …');
+  clearVars(['sys_ver', 'app_ver']);
+  try {
+    await loadVars('get_status.cgi');
+    if (G('sys_ver') === undefined && G('app_ver') === undefined) throw new Error('Ungültige Antwort');
+  } catch (e) { connErr('Keine Antwort von ' + S.host + ':' + S.port + ' – Adresse, Port und Netzwerk prüfen.'); $('btnConnect').disabled = false; return; }
+  S.online = true;
+  S.rawCreds = lsGet('ims_cam_raw') === '1';
+  await checkUser();
+  if (S.authFail && S.user !== '') {                         // try the other way of writing the login into the URL
+    S.rawCreds = !S.rawCreds; await checkUser();
+    if (!S.authFail) ev('info', 'Anmeldung klappt nur mit ' + (S.rawCreds ? 'unkodierten' : 'kodierten') + ' Zugangsdaten in der URL');
+  }
+  if (!S.authFail) lsSet('ims_cam_raw', S.rawCreds ? '1' : '0');
+  if (S.authFail) { S.online = false; connErr('Anmeldung fehlgeschlagen – Benutzer und Passwort prüfen.'); $('btnConnect').disabled = false; return; }
+  lsSet('ims_cam_host', S.host); lsSet('ims_cam_port', S.port); 
+  S.started = true; S.hadOnline = true; S.streamAlt = S.user !== '' && lsGet('ims_cam_alt') === '1'; S.streamErrors = 0; $('urlModal').hidden = true; connErr(''); $('btnConnect').disabled = false;
+  ev('ok', 'Verbunden mit ' + S.host + ':' + S.port + ' (' + LEVELS[S.level] + ')');
+  if (S.level >= 1) await loadCamParams(); else S.cam = {};
+  renderAll(); syncStream();
+  clearTimeout(S.pollTimer); S.pollTimer = setTimeout(poll, POLL_MS);
+  showPage(S.page, true);
+}
+$('btnConnect').onclick = connect;
+['inHost', 'inPort'].forEach((i) => $(i).addEventListener('keydown', (e) => { if (e.key === 'Enter') connect(); }));
+
+/* ---------- navigation ---------- */
+function showPage(name, noHash) {
+  if (!PAGES[name]) name = 'camera';
+  S.page = name;
+  document.querySelectorAll('.page-content').forEach((p) => p.classList.toggle('active', p.id === 'page-' + name));
+  document.querySelectorAll('.nav-item[data-page]').forEach((n) => n.classList.toggle('active', n.dataset.page === name));
+  $('pageTitle').textContent = PAGES[name];
+  if (!noHash) { try { history.replaceState(null, '', '#' + name); } catch (e) { location.hash = name; } }
+  if (S.started) {
+    if (name === 'status') loadStatusPage();
+    if (name === 'maintenance' && S.level >= 3) loadMaint();
+    if (name === 'log') { renderEvents(); if (S.level >= 3) loadLog(); }
+  }
+  syncStream(); renderAll();
+}
+document.querySelectorAll('.nav-item[data-page]').forEach((n) => { n.onclick = () => showPage(n.dataset.page); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) holdEnd(); syncStream(); renderAll(); });
+window.addEventListener('beforeunload', () => { if (S.streamActive) { $('camImg').src = BLANK_GIF; $('camFrame').src = 'about:blank'; } });
+
+setInterval(() => {
+  $('clockDisplay').textContent = new Date().toLocaleTimeString('de-DE'); renderReboot();
+  if (S.rebootUntil && !rebooting()) { S.rebootUntil = 0; renderAll(); syncStream(); }
+  if (S.streamActive && !S.videoOk && $('camImg').naturalWidth > 1) { S.videoOk = true; renderAll(); }   // fallback if no load event fires
+}, 1000);
+
+/* ---------- start ---------- */
+(function init() {
+  S.rate = lsGet('ims_cam_rate') || '0'; if (!RATES.some((r) => r[0] === S.rate)) S.rate = '0';
+  S.view = lsGet('ims_cam_view') === 'snap' ? 'snap' : 'stream';
+  $('inHost').value = lsGet('ims_cam_host') || '192.168.1.144';
+  $('inPort').value = lsGet('ims_cam_port') || '8080';
+  $('clockDisplay').textContent = new Date().toLocaleTimeString('de-DE');
+  const h = (location.hash || '').replace('#', ''); showPage(PAGES[h] ? h : 'camera', true);
+  renderAll(); renderEvents();
+  $('urlModal').hidden = false;
+})();
+})();
+</script>
+</body>
+</html>
