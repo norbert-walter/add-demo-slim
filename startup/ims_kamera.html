@@ -1693,7 +1693,7 @@ setInterval(() => {
 (function init() {
   S.rate = lsGet('ims_cam_rate') || '0'; if (!RATES.some((r) => r[0] === S.rate)) S.rate = '0';
   S.view = lsGet('ims_cam_view') === 'snap' ? 'snap' : 'stream';
-  $('inHost').value = lsGet('ims_cam_host') || '192.168.1.144';
+  $('inHost').value = lsGet('ims_cam_host') || '192.168.11.139';
   $('inPort').value = lsGet('ims_cam_port') || '8080';
   $('clockDisplay').textContent = new Date().toLocaleTimeString('de-DE');
   const h = (location.hash || '').replace('#', ''); showPage(PAGES[h] ? h : 'camera', true);
